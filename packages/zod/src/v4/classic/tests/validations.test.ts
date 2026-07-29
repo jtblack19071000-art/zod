@@ -1,6 +1,23 @@
 import { expect, test } from "vitest";
 
 import * as z from "zod/v4";
+import type * as errors from "../../core/errors.js";
+import en from "../../locales/en.js";
+
+test("English locale falls back to a generic value when origin is missing", () => {
+  const localeError = en().localeError;
+  const issue = {
+    code: "too_small",
+    minimum: 4,
+    exact: true,
+    inclusive: true,
+    origin: undefined as never,
+    path: [],
+    message: "",
+  } as unknown as errors.$ZodIssue;
+
+  expect(localeError(issue as never)).toBe("Too small: expected value to be exactly 4");
+});
 
 test("string length", async () => {
   try {
@@ -13,7 +30,7 @@ test("string length", async () => {
           "code": "too_small",
           "exact": true,
           "inclusive": true,
-          "message": "Too small: expected string to have >=4 characters",
+          "message": "Too small: expected string to have exactly 4 characters",
           "minimum": 4,
           "origin": "string",
           "path": [],
@@ -33,7 +50,7 @@ test("string length", async () => {
           "exact": true,
           "inclusive": true,
           "maximum": 4,
-          "message": "Too big: expected string to have <=4 characters",
+          "message": "Too big: expected string to have exactly 4 characters",
           "origin": "string",
           "path": [],
         },
